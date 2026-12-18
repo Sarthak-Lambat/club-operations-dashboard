@@ -1,6 +1,6 @@
-# Club Hub — Community Dashboard Template
+# Club Operations Dashboard
 
-A configurable Firebase-backed dashboard starter for clubs, campus groups, and community organizations. The template includes event planning, attendance, points, committee workspaces, member access, channel posts, contacts, meeting notes, archives, and inventory.
+I built this dashboard for my club to manage events, attendance, points, committee workspaces, member access, channel posts, contacts, meeting notes, archives, and inventory. After building it for my club, I created this generalized, data-free version so other clubs and community organizations can adapt it. It uses placeholder Firebase configuration and includes deployment guidance and a Firestore rules baseline.
 
 ## Before you deploy
 
