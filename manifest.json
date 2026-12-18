@@ -1,0 +1,17 @@
+{
+  "name": "Club Hub Community Dashboard",
+  "short_name": "Club Hub",
+  "description": "A configurable dashboard template for clubs and community organizations.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7efe1",
+  "theme_color": "#5c1414",
+  "icons": [
+    {
+      "src": "logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

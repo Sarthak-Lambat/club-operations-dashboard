@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+
+    function memberRecord() {
+      return get(/databases/$(database)/documents/members/$(request.auth.token.email));
+    }
+
+    function activeMember() {
+      return signedIn() && memberRecord().data.active == true;
+    }
+
+    function admin() {
+      return activeMember() && memberRecord().data.role == 'admin';
+    }
+
+    match /members/{email} {
+      allow read: if activeMember();
+      // Provision the first admin manually in the Firebase console. There is
+      // deliberately no client-side self-registration or privilege bootstrap.
+      allow create, delete: if admin();
+      allow update: if admin() || (activeMember() && email == request.auth.token.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
+    }
+
+    match /attendance/{recordId} {
+      allow read: if activeMember() && (admin() || resource.data.email == request.auth.token.email);
+      allow create: if admin() || (activeMember()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.verified == false
+        && request.resource.data.markedAt == request.time
+        && request.resource.data.keys().hasAll(['eventId', 'committeeId', 'email', 'name', 'markedAt', 'verified'])
+        && request.resource.data.keys().hasOnly(['eventId', 'committeeId', 'email', 'name', 'markedAt', 'verified']));
+      allow update: if admin();
+      allow delete: if admin();
+    }
+
+    match /pointAwards/{recordId} {
+      allow read: if activeMember() && (admin() || resource.data.email == request.auth.token.email);
+      allow write: if admin();
+    }
+
+    match /pointClaims/{recordId} {
+      allow read: if activeMember() && (admin() || resource.data.email == request.auth.token.email);
+      allow create: if activeMember()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.points is number
+        && request.resource.data.points > 0
+        && request.resource.data.ruleId is string
+        && exists(/databases/$(database)/documents/pointRules/$(request.resource.data.ruleId))
+        && request.resource.data.points == get(/databases/$(database)/documents/pointRules/$(request.resource.data.ruleId)).data.points
+        && request.resource.data.title == get(/databases/$(database)/documents/pointRules/$(request.resource.data.ruleId)).data.name
+        && request.resource.data.claimedAt == request.time
+        && request.resource.data.keys().hasAll(['email', 'name', 'ruleId', 'title', 'points', 'status', 'claimedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'ruleId', 'title', 'points', 'status', 'claimedAt']);
+      allow update, delete: if admin();
+    }
+
+    // Whitelist the dashboard collections instead of allowing unknown
+    // top-level collections by default. Shared records are visible to active
+    // members; administrative writes are restricted to active administrators.
+    match /dashboardSettings/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /pointRules/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /events/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /eventPlans/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /eventFlyers/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /merchandiseDesigns/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /activityLog/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /posts/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /meetingAgendas/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /meetingPublishedAgendas/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /meetingNotes/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /vendors/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /vendorFavorites/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /contacts/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /archive/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /boxes/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+    match /inventoryItems/{recordId} {
+      allow read: if activeMember();
+      allow write: if admin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
